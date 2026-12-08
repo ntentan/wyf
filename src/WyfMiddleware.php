@@ -56,7 +56,6 @@ class WyfMiddleware extends MvcMiddleware
         $namespace = "{$this->getNamespace()}\\modules" ;
         $controllerPath = "";
         $className = null;
-        $bestSpec = [];
         $hierarchy = [];
         $breadCrumb = [];
         $foundSpecs = [];
@@ -102,7 +101,10 @@ class WyfMiddleware extends MvcMiddleware
         }
 
         $bestSpec = array_pop($foundSpecs);
-        $bestSpec['breadcrumb_trail'] = $breadCrumb;
+
+        if ($bestSpec !== null) {
+            $bestSpec['breadcrumb_trail'] = $breadCrumb;
+        }
         
         return $bestSpec;
     }
@@ -127,7 +129,12 @@ class WyfMiddleware extends MvcMiddleware
                 ]
             ],
             ['auth', 'login'], ['auth', 'logout'] => ($this->configuration['enable_auth'] ?? false)
-                ? ['class_name' => AuthController::class, 'action' => $uriParts[1] ?? null, 'controller' => 'auth']
+                ? [
+                    'class_name' => AuthController::class, 
+                    'action' => $uriParts[1] ?? null, 
+                    'controller' => 'auth',
+                    'breadcrumb_trail' => []
+                ]
                 : null,
             default => $this->findControllerSpec($uriParts)
         };
