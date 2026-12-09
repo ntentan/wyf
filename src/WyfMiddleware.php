@@ -139,8 +139,8 @@ class WyfMiddleware extends MvcMiddleware
             default => $this->findControllerSpec($uriParts)
         };
         
-        if ($spec === null) {
-            throw new WyfException("Failed to load a controller for the request");
+        if ($spec === null || !isset($spec['class_name'])) {
+            return $this->handleControllerNotFound();
         }
         
         return new WyfControllerSpec($spec['class_name'], $spec['action'], $spec['controller'], $spec);

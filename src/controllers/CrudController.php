@@ -58,7 +58,7 @@ class CrudController extends WyfController
     
     public function __construct()
     {
-        $this->addStylesheets('/css/buttons.css');
+        $this->addStylesheets(['/css/buttons.css', '/css/dropdowns.css']);
     }
 
     private function getModelDescription(): array
@@ -163,10 +163,11 @@ class CrudController extends WyfController
      * @return View
      */
     #[Get]
-    public function main(UriInterface $uri, View $view): View
+    public function main(View $view): View
     {
-        $view->set('top_tool', 'crud_add_button');
-        $view->set('top_tool_data', ['entity' => $this->getEntity()]);
+        $entity = $this->getEntity();
+        $view->set('top_tool', "{$entity}_add_button");
+        $view->set('top_tool_data', ['entity' => $entity]);
         return $view;
     }
 
