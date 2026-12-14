@@ -14,6 +14,7 @@ use ntentan\http\filters\Header;
 use ntentan\http\filters\Method;
 use ntentan\http\Redirect;
 
+use ntentan\wyf\WyfLayoutView;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\UriInterface;
 
@@ -158,16 +159,12 @@ class CrudController extends WyfController
     
     /**
      * The main action lists all items in the model.
-     * @param Uri $uri
-     * @param View $view
-     * @return View
+     * @param WyfLayoutView $view
+     * @return WyfLayoutView
      */
     #[Get]
-    public function main(View $view): View
+    public function main(WyfLayoutView $view): WyfLayoutView
     {
-        $entity = $this->getEntity();
-        $view->set('top_tool', "{$entity}_add_button");
-        $view->set('top_tool_data', ['entity' => $entity]);
         return $view;
     }
 

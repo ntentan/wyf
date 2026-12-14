@@ -41,6 +41,7 @@ class WyfMiddleware extends MvcMiddleware
     {
         $modelBinder = parent::getModelBinders($container);
         $modelBinder->register(View::class, WyfViewBinder::class);
+        $modelBinder->register(WyfLayoutView::class, WyfViewBinder::class);
         return $modelBinder;
     }
 
@@ -262,27 +263,29 @@ class WyfMiddleware extends MvcMiddleware
         return $resolved;
     }
 
+    private function setUpView(Container $container, ServerRequestInterface $request, string $class) {
+        $class = new \ReflectionClass($class);
+        $instance = $class->newInstance($container->get(Templates::class), $container->get(StringStream::class));
+        $navigation = $this->resolveNavigation(
+            $this->configuration['navigation'] ?? [],
+            $request->getUri()->getPath()
+        );
+        $instance->set('wyf_app_name', $this->configuration['application_name'] ?? 'WYF Framework Application');
+        $instance->set('wyf_menu', $navigation);
+        $instance->set('wyf_logo', $this->configuration['application_logo'] ?? '/images/logo.png');
+        $instance->set('wyf_navigation', $navigation);
+        $instance->set('ntentan_uri_prefix', $container->get(Uri::class)->getPrefix());
+        $instance->set('wyf_user', $container->get(SessionStore::class)->get('user'));
+        return $instance;
+    }
+
     #[\Override]
     public function run (ServerRequestInterface $request, ResponseInterface $response, callable $next): ResponseInterface
     {
         $container = $this->getServiceContainer($request, $response);
         $container->setup([
-            View::class => [
-                function($container) use ($request) {
-                    $instance = new View($container->get(Templates::class), $container->get(StringStream::class));
-                    $navigation = $this->resolveNavigation(
-                        $this->configuration['navigation'] ?? [],
-                        $request->getUri()->getPath()
-                    );
-                    $instance->set('wyf_app_name', $this->configuration['application_name'] ?? 'WYF Framework Application');
-                    $instance->set('wyf_menu', $navigation);
-                    $instance->set('wyf_logo', $this->configuration['application_logo'] ?? '/images/logo.png');
-                    $instance->set('wyf_navigation', $navigation);
-                    $instance->set('ntentan_uri_prefix', $container->get(Uri::class)->getPrefix());
-                    $instance->set('wyf_user', $container->get(SessionStore::class)->get('user'));
-                    return $instance;
-                }
-            ]
+            View::class => fn($container) => $this->setUpView($container, $request, View::class),
+            WyfLayoutView::class => fn($container) => $this->setUpView($container, $request, WyfLayoutView::class)
         ]);
 
 
