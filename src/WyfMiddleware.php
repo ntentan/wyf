@@ -2,6 +2,7 @@
 namespace ntentan\wyf;
 
 use ntentan\mvc\MvcMiddleware;
+use ntentan\wyf\controllers\WyfCoreController;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use ntentan\wyf\controllers\AuthController;
@@ -137,6 +138,11 @@ class WyfMiddleware extends MvcMiddleware
                     'breadcrumb_trail' => []
                 ]
                 : null,
+            ['__wyf_core', 'modules.js'] => [
+                'class_name' => WyfCoreController::class,
+                'action' => 'modules',
+                'controller' => '__wyf_core'
+            ],
             default => $this->findControllerSpec($uriParts)
         };
         
@@ -172,6 +178,11 @@ class WyfMiddleware extends MvcMiddleware
                 }
             }
             $controllerSpec->stylesheets = $instance->stylesheets;
+        } else if ($instance instanceof WyfCoreController) {
+            $instance->wyfModules = array_filter(
+                array_map(fn($x) => $x['module'] ?? null,  $this->configuration['navigation']),
+                fn($x) => $x !== null
+            );
         }
 
         $controllerSpec->breadCrumbTrail = $processedBreadCrumb;
@@ -287,7 +298,6 @@ class WyfMiddleware extends MvcMiddleware
             View::class => fn($container) => $this->setUpView($container, $request, View::class),
             WyfLayoutView::class => fn($container) => $this->setUpView($container, $request, WyfLayoutView::class)
         ]);
-
 
         f::init($container->get(Templates::class));
         $templateFileResolver = $container->get(TemplateFileResolver::class);
